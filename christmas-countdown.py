@@ -30,11 +30,16 @@ def center_text(text):
 # --------------------
 
 def type_text(text, speed=0.04):
-    """Display text one character at a time."""
+    """Type text one character at a time, starting at the center."""
     width = shutil.get_terminal_size().columns
-    centered_text = text.center(width)
+    padding = max(0, (width - len(text)) // 2)
 
-    for char in centered_text:
+    # Print centering spaces instantly
+    sys.stdout.write(" " * padding)
+    sys.stdout.flush()
+
+    # Animate only the actual text
+    for char in text:
         sys.stdout.write(char)
         sys.stdout.flush()
         time.sleep(speed)
@@ -82,16 +87,17 @@ print()
 # --------------------
 
 bar_width = 25
+
+# Animate the bar from empty to the current progress
 filled = progress // 4
 
-for i in range(bar_width + 1):
+for i in range(filled + 1):
     bar = "█" * i + "░" * (bar_width - i)
-
-    # Center and animate the progress bar
     bar_display = f"[{bar}]"
-    sys.stdout.write("\r" + bar_display.center(
-        shutil.get_terminal_size().columns
-    ))
+
+    width = shutil.get_terminal_size().columns
+
+    sys.stdout.write("\r" + bar_display.center(width))
     sys.stdout.flush()
 
     time.sleep(0.08)
