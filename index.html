@@ -1,0 +1,420 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Christmas Countdown</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: linear-gradient(
+                135deg,
+                #071f18,
+                #123d2c,
+                #071f18
+            );
+
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        .countdown {
+            width: 95%;
+            max-width: 750px;
+            padding: 40px 10px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .snowflakes {
+            font-size: 2rem;
+            min-height: 45px;
+            margin-bottom: 20px;
+            white-space: nowrap;
+        }
+
+        h1 {
+            font-size: clamp(1.5rem, 5vw, 3.5rem);
+            color: #ffdf8a;
+            margin-bottom: 30px;
+            min-height: 65px;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .days {
+            font-size: clamp(1.5rem, 6vw, 4rem);
+            font-weight: bold;
+            color: #ffffff;
+            margin: 20px 0;
+            min-height: 80px;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 1.4rem;
+            color: #ffdf8a;
+            min-height: 35px;
+            white-space: nowrap;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 30px;
+            background: #243b31;
+            border: 2px solid #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 25px 0;
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                #c62828,
+                #f4c542
+            );
+
+            transition: width 2s ease;
+        }
+
+        .progress-text {
+            font-size: 1.2rem;
+            margin-bottom: 35px;
+            min-height: 30px;
+        }
+
+        .message {
+            font-size: 1.3rem;
+            min-height: 35px;
+            white-space: nowrap;
+        }
+
+        .merry {
+            margin-top: 30px;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffdf8a;
+            min-height: 45px;
+            white-space: nowrap;
+        }
+
+        footer {
+            margin-top: 40px;
+            font-size: 0.9rem;
+            color: #b9d4c5;
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: clamp(1.1rem, 5vw, 1.5rem);
+            }
+
+            .days {
+                font-size: clamp(1.2rem, 5vw, 1.8rem);
+            }
+
+            .merry {
+                font-size: 1.5rem;
+            }
+
+            .message {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="countdown">
+
+        <div class="snowflakes" id="snowflakes"></div>
+
+        <h1 id="title"></h1>
+
+        <div class="days" id="days"></div>
+
+        <div class="subtitle" id="subtitle"></div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="progress-text" id="progressText"></div>
+
+        <div class="message" id="message"></div>
+
+        <div class="merry" id="merry"></div>
+
+        <footer>
+            Made with HTML, CSS, and JavaScript
+        </footer>
+
+    </main>
+
+
+    <script>
+
+        // ==================================================
+        // CHRISTMAS COUNTDOWN
+        // ==================================================
+
+
+        // --------------------
+        // COUNTDOWN CALCULATION
+        // --------------------
+
+        const today = new Date();
+
+        let christmasYear = today.getFullYear();
+
+        const christmasThisYear = new Date(
+            christmasYear, 11, 25
+        );
+
+        if (today > christmasThisYear) {
+            christmasYear++;
+        }
+
+        const christmas = new Date(
+            christmasYear, 11, 25
+        );
+
+        const todayDate = new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            today.getDate()
+        );
+
+        const daysLeft = Math.ceil(
+            (christmas - todayDate) /
+            (1000 * 60 * 60 * 24)
+        );
+
+
+        // --------------------
+        // PROGRESS CALCULATION
+        // --------------------
+
+        const decemberFirst = new Date(
+            christmasYear, 11, 1
+        );
+
+        const elapsedDays = Math.max(
+            0,
+            Math.min(
+                24,
+                Math.floor(
+                    (todayDate - decemberFirst) /
+                    (1000 * 60 * 60 * 24)
+                )
+            )
+        );
+
+        const progress = Math.round(
+            (elapsedDays / 24) * 100
+        );
+
+
+        // --------------------
+        // TYPING ANIMATION
+        // --------------------
+
+        function typeText(elementId, text, speed = 50) {
+
+            return new Promise(resolve => {
+
+                const element = document.getElementById(elementId);
+
+                let character = 0;
+
+                element.textContent = "";
+
+                function type() {
+
+                    if (character < text.length) {
+
+                        element.textContent += text.charAt(character);
+
+                        character++;
+
+                        setTimeout(type, speed);
+
+                    } else {
+
+                        resolve();
+
+                    }
+                }
+
+                type();
+
+            });
+        }
+
+
+        // --------------------
+        // SYNCHRONIZED PROGRESS
+        // --------------------
+
+        function animateProgress(progress) {
+
+            const progressText =
+                document.getElementById("progressText");
+
+            const progressBar =
+                document.getElementById("progressBar");
+
+            const duration = 2000;
+
+            progressText.textContent = "0% complete";
+
+            progressBar.style.transition = "none";
+            progressBar.style.width = "0%";
+
+            // Allow the browser to reset the bar before animation
+            return new Promise(resolve => {
+
+                requestAnimationFrame(() => {
+
+                    requestAnimationFrame(() => {
+
+                        const startTime = performance.now();
+
+                        progressBar.style.transition =
+                            `width ${duration}ms ease`;
+
+                        progressBar.style.width =
+                            progress + "%";
+
+                        function animatePercentage(currentTime) {
+
+                            const elapsed =
+                                currentTime - startTime;
+
+                            const percentage = Math.min(
+                                1,
+                                elapsed / duration
+                            );
+
+                            // Match the percentage to the bar's easing
+                            const eased = 1 - Math.pow(
+                                1 - percentage,
+                                3
+                            );
+
+                            const currentProgress = Math.round(
+                                progress * eased
+                            );
+
+                            progressText.textContent =
+                                currentProgress + "% complete";
+
+                            if (percentage < 1) {
+
+                                requestAnimationFrame(
+                                    animatePercentage
+                                );
+
+                            } else {
+
+                                progressText.textContent =
+                                    progress + "% complete";
+
+                                resolve();
+
+                            }
+                        }
+
+                        requestAnimationFrame(
+                            animatePercentage
+                        );
+
+                    });
+
+                });
+
+            });
+        }
+
+
+        // --------------------
+        // COUNTDOWN DISPLAY
+        // --------------------
+
+        async function startCountdown() {
+
+            // Decorative opening
+            await typeText(
+                "snowflakes",
+                "❄️  ✨  ❄️",
+                100
+            );
+
+            // Main heading
+            await typeText(
+                "title",
+                "CHRISTMAS COUNTDOWN",
+                70
+            );
+
+            // Days remaining
+            await typeText(
+                "days",
+                `🎁 ${daysLeft} DAYS LEFT 🎁`,
+                60
+            );
+
+            // December magic
+            await typeText(
+                "subtitle",
+                "December Magic",
+                60
+            );
+
+            // Progress bar and percentage together
+            await animateProgress(progress);
+
+            // Christmas finale
+            await typeText(
+                "message",
+                "Making spirits bright... ☃️",
+                60
+            );
+
+            await typeText(
+                "merry",
+                "❤️ MERRY CHRISTMAS ❤️",
+                70
+            );
+
+        }
+
+
+        // --------------------
+        // START ANIMATION
+        // --------------------
+
+        startCountdown();
+
+    </script>
+
+</body>
+</html>
